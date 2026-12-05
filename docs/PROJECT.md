@@ -45,12 +45,12 @@ Globalna platforma koja turiste povezuje sa lokalnim vozačima skejta, BMX-a, tr
 Turista od početne strane do potvrđene i plaćene ture stiže u nekoliko koraka, a posle ture ocenjuje vodiča.
 
 1. **Početna strana:** pretraga po gradu, datumu i disciplini (skejt, BMX, trotinet, roleri). Kratko objašnjenje za roditelje: provereni vodiči, zaštitna oprema, depozit, recenzije.
-2. **Učesnici:** turista dodaje svakog učesnika posebno, jer porodica može da dođe sa dvoje dece različitog uzrasta. Za svakog: ime, uzrast, disciplina, nivo (početnik, srednji, iskusan) i čekiranje „Imam svoju opremu“ ili „Treba mi oprema“ sa podacima za veličinu (vidi Iznajmljivanje opreme).
+2. **Učesnici:** turista dodaje svakog učesnika posebno, jer porodica može da dođe sa dvoje dece različitog uzrasta. Za svakog: ime, uzrast, disciplina, nivo (početnik, srednji, iskusan) i čekiranje „Imam svoju opremu“ ili „Treba mi oprema“ sa podacima za veličinu (vidi Iznajmljivanje opreme). Trenutno, dok nema posebnih učesnika ni iznajmljivanja, zahtev ima jedan checkbox za celu grupu: da li imaju svoju opremu (vozilo, kaciga i štitnici gde treba).
 3. **Rezultati:** samo vodiči koji su slobodni u tom terminu, voze tu disciplinu, rade sa tim nivoom i uzrastom i imaju potrebnu opremu u potrebnoj veličini. Filteri: cena, jezik, ocena, snimanje.
 4. **Profil vodiča:** fotografija, kratak opis, klipovi, jezici, discipline, nivoi, oznaka „Proveren“, ponude sa cenama (tura po spotovima, čas, snimanje), oprema za iznajmljivanje sa veličinama, recenzije, prosek ocena i okvirna zona grada. Tačna lokacija sastanka i spotova nije vidljiva pre potvrde.
 5. **Rezervacija:** izbor ponude i termina, pregled cene po stavkama (tura, snimanje, oprema po učesniku, depozit), prihvatanje uslova i pravila za maloletnike, plaćanje karticom (test mod).
 6. **Čekanje potvrde:** rezervacija je u statusu „Zahtev poslat“ dok vodič ne prihvati, odbije ili predloži drugi termin. Ako vodič ne odgovori u roku (npr. 24 sata), zahtev ističe i novac se oslobađa.
-7. **Potvrda:** posle prihvatanja turista vidi tačno mesto sastanka, plan i kontakt kroz poruke u aplikaciji. Broj telefona i e-mail se ne prikazuju.
+7. **Potvrda:** posle prihvatanja turista vidi tačno mesto sastanka, plan i kontakt kroz poruke u aplikaciji. Turista u zahtevu ostavlja broj telefona (obavezno, sa pozivnim brojem države), a vodič ga vidi tek kad prihvati zahtev. E-mail se ne prikazuje.
 8. **Na dan ture:** roditelj u aplikaciji vidi i potvrđuje stanje opreme koje je vodič fotografisao.
 9. **Posle ture:** ocena 1–5 i tekst, samo za završene ture. Ako je naručeno snimanje, link do snimka. Depozit se oslobađa.
 10. **Moje rezervacije:** lista sa statusima i mogućnošću otkazivanja po pravilima.
@@ -127,7 +127,8 @@ Provizija od 15% je namerno niža od Airbnb-a, koji za iskustva uzima 20%.
 - Nalog mogu da otvore samo punoletni. Maloletnik može biti samo učesnik, a roditelj ili staratelj mora biti prisutan na turi, što vodič potvrđuje.
 - Otkazivanje: turista više od 24 sata pre ture dobija ceo iznos nazad; manje od 24 sata, vodič zadržava 50%. Zbog vremena (kiša) besplatno pomeranje termina.
 - Vodič koji otkaže: turista dobija ceo iznos nazad.
-- Recenziju može da ostavi samo turista sa završenom turom, jednom po rezervaciji.
+- Recenziju može da ostavi samo turista sa završenom turom, jednom po rezervaciji. Trenutno: zahtev je prihvaćen i dan ture je prošao (u vremenskoj zoni grada). Javno se prikazuje ime i inicijal prezimena autora; odgovor vodiča na recenziju još nije urađen.
+- Turista ne može da otkaže zahtev posle dana ture.
 - Statusi rezervacije: Zahtev poslat, Prihvaćena, Predložen drugi termin, Odbijena, Istekla, Otkazana, U toku, Završena, Sporna (šteta).
 - Novac se naplaćuje tek kad vodič prihvati; do tada je samo blokiran.
 
@@ -173,7 +174,7 @@ Stek je izabran tako da žiri može da pokrene projekat jednom komandom i da re�
 - Podaci o karticama se nikad ne čuvaju u aplikaciji, samo kod provajdera.
 - Kontrola pristupa na serveru za svaku akciju: vodič vidi samo svoje rezervacije, turista samo svoje.
 - Tačna lokacija sastanka i spotova vidljiva je tek posle potvrđene rezervacije, i to samo tom turisti.
-- Kontakt ide kroz poruke u aplikaciji; telefon i e-mail se ne prikazuju drugoj strani.
+- Kontakt ide kroz poruke u aplikaciji. E-mail se ne prikazuje drugoj strani; telefon turiste vidi samo vodič koji je prihvatio njegov zahtev (server ga ne šalje za druge statuse).
 - Stranica Privatnost sa objašnjenjem koji se podaci čuvaju i zašto, i mogućnošć brisanja naloga.
 
 **Spremno za rast:** više gradova i valuta, vremenska zona po gradu, prevodi kroz i18n, cene i stope u konfiguraciji.

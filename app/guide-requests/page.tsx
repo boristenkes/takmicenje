@@ -1,3 +1,4 @@
+import { PhoneIcon } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -7,7 +8,8 @@ import { EmptyState, PageIntro, PageShell } from "@/components/page-shell"
 import { Button } from "@/components/ui/button"
 import { requireSessionPage } from "@/lib/authz"
 import { BOOKING_STATUS_LABELS, canGuideRespond } from "@/lib/bookings"
-import { getGuideRequests, hasGuideProfile } from "@/lib/queries/bookings"
+import { phoneHref } from "@/lib/phone"
+import { getGuideRequests, hasGuideProfile, type GuideRequest } from "@/lib/queries/bookings"
 
 export const metadata: Metadata = { title: "Guide requests", robots: { index: false } }
 
@@ -62,11 +64,39 @@ async function GuideRequests() {
                     <BookingResponseActions bookingId={r.id} touristFirstName={r.touristName.split(" ")[0]} />
                   )
                 }
-              />
+              >
+                <TouristContact request={r} />
+              </BookingCard>
             </li>
           ))}
         </ul>
       )}
     </>
+  )
+}
+
+// Telefon turiste stiže sa servera samo za prihvaćen zahtev (lib/queries/bookings.ts).
+function TouristContact({ request: r }: { request: GuideRequest }) {
+  const firstName = r.touristName.split(" ")[0]
+
+  if (r.status === "requested") {
+    return (
+      <p className="text-xs text-muted-foreground">
+        {firstName}&apos;s phone number is shared with you once you accept.
+      </p>
+    )
+  }
+  if (r.status !== "accepted") return null
+  if (!r.touristPhone) {
+    return <p className="text-xs text-muted-foreground">This request was sent without a phone number.</p>
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted/40 p-3 text-sm">
+      <PhoneIcon className="size-4 text-muted-foreground" aria-hidden />
+      <span className="text-muted-foreground">Contact {firstName}:</span>
+      <a href={phoneHref(r.touristPhone)} className="font-medium underline-offset-4 hover:underline">
+        {r.touristPhone}
+      </a>
+    </div>
   )
 }

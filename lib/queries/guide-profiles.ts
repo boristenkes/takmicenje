@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache"
 
 import { db } from "@/db"
 import { cities, guideProfiles, users } from "@/db/schema"
+import { guideRatingsSubquery, ratingColumns } from "@/lib/queries/guide-ratings"
 
 export const GUIDE_PROFILES_TAG = "guide-profiles"
 
@@ -41,6 +42,7 @@ export async function getPublicGuideProfile(id: string) {
   cacheLife("minutes")
   cacheTag(GUIDE_PROFILES_TAG)
 
+  const ratings = guideRatingsSubquery()
   const [profile] = await db
     .select({
       id: guideProfiles.id,
@@ -61,10 +63,12 @@ export async function getPublicGuideProfile(id: string) {
       instagram: guideProfiles.instagram,
       videoUrl: guideProfiles.videoUrl,
       memberSince: users.createdAt,
+      ...ratingColumns(ratings),
     })
     .from(guideProfiles)
     .innerJoin(users, eq(users.id, guideProfiles.userId))
     .innerJoin(cities, eq(cities.id, guideProfiles.cityId))
+    .leftJoin(ratings, eq(ratings.guideProfileId, guideProfiles.id))
     .where(and(eq(guideProfiles.id, id), eq(guideProfiles.status, "approved")))
     .limit(1)
 

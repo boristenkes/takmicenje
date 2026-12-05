@@ -6,12 +6,13 @@ import { startTransition, useActionState, useEffect, useRef } from "react"
 
 import { requestBooking, type BookingRequestState } from "@/app/bookings/actions"
 import { FormError } from "@/components/auth/form-error"
+import { CheckboxField } from "@/components/checkbox-field"
 import { Field, fieldDescribedBy } from "@/components/field"
 import { FormField } from "@/components/form-field"
 import { TextareaField } from "@/components/textarea-field"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { BOOKING_LIMITS, TIME_SLOTS } from "@/lib/bookings"
+import { BOOKING_LIMITS, OWN_GEAR, TIME_SLOTS } from "@/lib/bookings"
 
 type BookingRequestFormProps = {
   guideProfileId: string
@@ -113,6 +114,20 @@ export function BookingRequestForm({ guideProfileId, guideFirstName, minAge, min
       <p className="-mt-2 text-xs text-muted-foreground">
         {guideFirstName} rides with ages {minAge}+. Riders under 18 come with a parent or guardian.
       </p>
+
+      <CheckboxField name="hasOwnGear" label={OWN_GEAR.label} description={OWN_GEAR.description} />
+
+      <FormField
+        label="Phone number"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        inputMode="tel"
+        placeholder="+381 64 123 4567"
+        hint={`With country code. ${guideFirstName} sees it only after accepting your request.`}
+        error={err("phone")}
+        required
+      />
 
       <TextareaField
         label={`Message to ${guideFirstName}`}

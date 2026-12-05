@@ -36,6 +36,13 @@
       "when": 1796494163261,
       "tag": "0004_futuristic_vermin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796497736513,
+      "tag": "0005_huge_tusk",
+      "breakpoints": true
     }
   ]
 }

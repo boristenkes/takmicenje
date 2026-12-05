@@ -32,6 +32,19 @@ export const BOOKING_LIMITS = {
   maxDaysAhead: 365,
 } as const
 
+// Tekst uz checkbox za opremu u zahtevu (deli ga forma i prikaz zahteva).
+export const OWN_GEAR = {
+  label: "We have our own gear",
+  description:
+    "Everything needed for your ride: board, bike, scooter or skates, plus a helmet and pads where needed. Leave unchecked if you need help with gear.",
+  yes: "Has own gear",
+  no: "Needs gear",
+} as const
+
 // Ko može šta: turista otkazuje dok zahtev čeka ili je prihvaćen; vodič odgovara samo na zahtev koji čeka.
-export const canTouristCancel = (status: BookingStatus) => status === "requested" || status === "accepted"
+// Posle dana ture zahtev se više ne otkazuje; tada se ostavlja recenzija.
+export const canTouristCancel = (status: BookingStatus, tourPassed = false) =>
+  !tourPassed && (status === "requested" || status === "accepted")
+// Recenzija: samo prihvaćen zahtev čiji je dan ture prošao (vidi lib/reviews.ts).
+export const canTouristReview = (status: BookingStatus, tourPassed: boolean) => status === "accepted" && tourPassed
 export const canGuideRespond = (status: BookingStatus) => status === "requested"

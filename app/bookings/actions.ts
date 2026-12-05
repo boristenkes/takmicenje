@@ -1,14 +1,16 @@
 "use server"
 
 import { and, eq, inArray } from "drizzle-orm"
-import { refresh } from "next/cache"
+import { refresh, updateTag } from "next/cache"
 import { z } from "zod"
 
 import { db } from "@/db"
-import { bookings, cities, guideProfiles, notifications } from "@/db/schema"
-import { BOOKING_LIMITS, type BookingStatus } from "@/lib/bookings"
+import { bookings, cities, guideProfiles, notifications, reviews } from "@/db/schema"
+import { BOOKING_LIMITS, canTouristReview, type BookingStatus } from "@/lib/bookings"
 import { addDays, todayInTimeZone } from "@/lib/dates"
 import { isUniqueViolation } from "@/lib/db-errors"
+import { getTouristBookingState } from "@/lib/queries/bookings"
+import { GUIDE_PROFILES_TAG } from "@/lib/queries/guide-profiles"
 import { getSession } from "@/lib/session"
 import {
   bookingRequestFromFormData,
@@ -16,6 +18,7 @@ import {
   guideResponseSchema,
   type BookingRequestField,
 } from "@/lib/validations/booking"
+import { reviewFromFormData, reviewSchema, type ReviewField } from "@/lib/validations/review"
 
 export type BookingRequestState =
   | { status: "idle" }
@@ -92,6 +95,10 @@ export async function cancelBooking(_prev: BookingActionState, formData: FormDat
   const bookingId = z.uuid().safeParse(formData.get("bookingId"))
   if (!bookingId.success) return { status: "error", message: "Invalid request." }
 
+  // Posle dana ture zahtev se ne otkazuje (tada se ostavlja recenzija).
+  const current = await getTouristBookingState(bookingId.data, session.user.id)
+  if (current?.tourPassed) return { status: "error", message: "This tour has already taken place." }
+
   const cancellable: BookingStatus[] = ["requested", "accepted"]
   const done = await db.transaction(async (tx) => {
     // Uslov u WHERE (vlasnik + status) štiti i od istovremenih promena.
@@ -164,4 +171,50 @@ export async function respondToBooking(_prev: BookingActionState, formData: Form
   if (!done) return { status: "error", message: "This request can no longer be answered." }
   refresh()
   return { status: "done" }
+}
+
+export type ReviewState =
+  | { status: "idle" }
+  | { status: "error"; message?: string; fieldErrors?: Partial<Record<ReviewField, string[]>> }
+  | { status: "success" }
+
+// Turista ocenjuje vodiča posle prihvaćene ture čiji je dan prošao; jednom po rezervaciji.
+export async function submitReview(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
+  const session = await getSession()
+  if (!session) return { status: "error", message: "Please log in." }
+
+  const parsed = reviewSchema.safeParse(reviewFromFormData(formData))
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Please fix the highlighted fields.",
+      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+    }
+  }
+  const { bookingId, rating, comment } = parsed.data
+
+  const booking = await getTouristBookingState(bookingId, session.user.id)
+  if (!booking || !canTouristReview(booking.status, booking.tourPassed)) {
+    return { status: "error", message: "You can review a guide only after an accepted tour has taken place." }
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(reviews).values({
+        bookingId,
+        guideProfileId: booking.guideProfileId,
+        authorId: session.user.id,
+        rating,
+        comment,
+      })
+      await tx.insert(notifications).values({ userId: booking.guideUserId, type: "review_received", bookingId })
+    })
+  } catch (error) {
+    if (isUniqueViolation(error)) return { status: "error", message: "You've already reviewed this tour." }
+    throw error
+  }
+
+  // Prosek i lista recenzija su u kešu profila i pretrage; updateTag osvežava i trenutnu stranicu.
+  updateTag(GUIDE_PROFILES_TAG)
+  return { status: "success" }
 }

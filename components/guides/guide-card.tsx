@@ -2,6 +2,7 @@ import { MapPinIcon, PlayIcon } from "lucide-react"
 import Link from "next/link"
 
 import { GuideAvatar, GuideFact, GuideFacts, GuideTags } from "@/components/guides/guide-details"
+import { RatingSummary } from "@/components/reviews/star-rating"
 import type { GuideSearchResult } from "@/lib/queries/guide-search"
 
 type GuideCardProps = {
@@ -31,6 +32,7 @@ export function GuideCard({ guide, showCity = false }: GuideCardProps) {
               <span className="truncate">{place}</span>
             </p>
           )}
+          <RatingSummary average={guide.ratingAverage} count={guide.ratingCount} className="mt-1" />
         </div>
       </header>
 

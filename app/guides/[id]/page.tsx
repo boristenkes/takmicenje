@@ -7,12 +7,15 @@ import { z } from "zod"
 
 import { BookingRequestForm } from "@/components/bookings/booking-request-form"
 import { GuideAvatar, GuideFact, GuideFacts, GuideTags } from "@/components/guides/guide-details"
+import { ReviewList } from "@/components/reviews/review-list"
+import { RatingSummary } from "@/components/reviews/star-rating"
 import { SiteFooter } from "@/components/landing/site-footer"
 import { SiteHeader } from "@/components/landing/site-header"
 import { Button } from "@/components/ui/button"
 import { BOOKING_LIMITS } from "@/lib/bookings"
 import { addDays, todayInTimeZone } from "@/lib/dates"
 import { getPublicGuideProfile, isGuideProfileOwner } from "@/lib/queries/guide-profiles"
+import { getGuideReviews } from "@/lib/queries/reviews"
 import { authHref } from "@/lib/redirect"
 import { getSession } from "@/lib/session"
 
@@ -52,6 +55,8 @@ export default function GuidePage({ params }: Props) {
 async function GuideProfile({ params }: Pick<Props, "params">) {
   const guide = await loadGuide(params)
   if (!guide) notFound()
+  const reviews = await getGuideReviews(guide.id)
+  const firstName = guide.name.split(" ")[0]
 
   return (
     <div className="grid gap-8">
@@ -73,6 +78,9 @@ async function GuideProfile({ params }: Pick<Props, "params">) {
                 <MapPinIcon className="size-4 shrink-0" />
                 {[guide.cityName, guide.area].filter(Boolean).join(" · ")}
               </p>
+              <a href="#reviews" className="w-fit">
+                <RatingSummary average={guide.ratingAverage} count={guide.ratingCount} />
+              </a>
             </div>
           </header>
 
@@ -84,6 +92,22 @@ async function GuideProfile({ params }: Pick<Props, "params">) {
           <section className="grid gap-3">
             <h2 className="font-semibold">About {guide.name.split(" ")[0]} in {guide.cityName}</h2>
             <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{guide.bio}</p>
+          </section>
+
+          <section id="reviews" className="grid scroll-mt-24 gap-4 border-t pt-8" aria-labelledby="reviews-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="reviews-heading" className="font-semibold">
+                Reviews
+              </h2>
+              <RatingSummary average={guide.ratingAverage} count={guide.ratingCount} />
+            </div>
+            {reviews.length > 0 ? (
+              <ReviewList reviews={reviews} />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No reviews yet. Travellers can review {firstName} after a tour.
+              </p>
+            )}
           </section>
         </article>
 

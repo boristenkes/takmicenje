@@ -4,7 +4,7 @@ import { and, count, desc, eq, isNull } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 
 import { db } from "@/db"
-import { bookings, cities, guideProfiles, notifications, users } from "@/db/schema"
+import { bookings, cities, guideProfiles, notifications, reviews, users } from "@/db/schema"
 
 const guideUsers = alias(users, "guide_users")
 const touristUsers = alias(users, "tourist_users")
@@ -20,6 +20,8 @@ export async function getNotifications(userId: string, limit = 50) {
       readAt: notifications.readAt,
       createdAt: notifications.createdAt,
       bookingDate: bookings.date,
+      guideProfileId: bookings.guideProfileId,
+      reviewRating: reviews.rating,
       cityName: cities.name,
       touristName: touristUsers.name,
       guideName: guideUsers.name,
@@ -30,6 +32,7 @@ export async function getNotifications(userId: string, limit = 50) {
     .leftJoin(cities, eq(cities.id, guideProfiles.cityId))
     .leftJoin(touristUsers, eq(touristUsers.id, bookings.touristId))
     .leftJoin(guideUsers, eq(guideUsers.id, guideProfiles.userId))
+    .leftJoin(reviews, eq(reviews.bookingId, bookings.id))
     .where(eq(notifications.userId, userId))
     .orderBy(desc(notifications.createdAt))
     .limit(limit)

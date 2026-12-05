@@ -1,9 +1,9 @@
-import { CalendarIcon, ClockIcon, MapPinIcon, UsersIcon } from "lucide-react"
+import { BackpackIcon, CalendarIcon, ClockIcon, MapPinIcon, UsersIcon } from "lucide-react"
 import Link from "next/link"
 
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge"
 import { GuideAvatar } from "@/components/guides/guide-details"
-import { TIME_SLOT_LABELS, type BookingStatus, type TimeSlot } from "@/lib/bookings"
+import { OWN_GEAR, TIME_SLOT_LABELS, type BookingStatus, type TimeSlot } from "@/lib/bookings"
 import { formatDay } from "@/lib/dates"
 
 type BookingCardProps = {
@@ -15,6 +15,7 @@ type BookingCardProps = {
     message: string
     status: BookingStatus
     guideResponse: string | null
+    hasOwnGear: boolean
     cityName: string
   }
   /** Druga strana: vodič (za turistu) ili turista (za vodiča). */
@@ -22,11 +23,21 @@ type BookingCardProps = {
   messageLabel: string
   responseLabel: string
   statusLabels?: Record<BookingStatus, string>
+  /** Dodatni sadržaj ispod poruka (kontakt, recenzija...). */
+  children?: React.ReactNode
   actions?: React.ReactNode
 }
 
 // Kartica jednog zahteva, zajednička za "My bookings" i "Guide requests".
-export function BookingCard({ booking, person, messageLabel, responseLabel, statusLabels, actions }: BookingCardProps) {
+export function BookingCard({
+  booking,
+  person,
+  messageLabel,
+  responseLabel,
+  statusLabels,
+  children,
+  actions,
+}: BookingCardProps) {
   const riders = `${booking.participants} ${booking.participants === 1 ? "rider" : "riders"} · youngest ${booking.youngestAge}`
 
   return (
@@ -51,6 +62,7 @@ export function BookingCard({ booking, person, messageLabel, responseLabel, stat
         <Detail icon={ClockIcon} label="Time">{TIME_SLOT_LABELS[booking.timeSlot]}</Detail>
         <Detail icon={MapPinIcon} label="City">{booking.cityName}</Detail>
         <Detail icon={UsersIcon} label="Group">{riders}</Detail>
+        <Detail icon={BackpackIcon} label="Gear">{booking.hasOwnGear ? OWN_GEAR.yes : OWN_GEAR.no}</Detail>
       </dl>
 
       <div className="grid gap-1">
@@ -65,6 +77,7 @@ export function BookingCard({ booking, person, messageLabel, responseLabel, stat
         </div>
       )}
 
+      {children}
       {actions}
     </article>
   )

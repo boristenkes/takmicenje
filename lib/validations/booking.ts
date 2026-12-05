@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { BOOKING_LIMITS, TIME_SLOTS } from "@/lib/bookings"
+import { isValidPhone, tidyPhone } from "@/lib/phone"
 
 const { participants, message, response } = BOOKING_LIMITS
 
@@ -28,6 +29,17 @@ export const bookingRequestSchema = z.object({
     .trim()
     .min(message.min, `Tell the guide a bit more — at least ${message.min} characters.`)
     .max(message.max, `Keep it under ${message.max} characters.`),
+  phone: z
+    .string()
+    .transform(tidyPhone)
+    .pipe(
+      z
+        .string()
+        .min(1, "Enter a phone number.")
+        .refine(isValidPhone, "Enter the number with country code, e.g. +381 64 123 4567."),
+    ),
+  // Checkbox šalje "on" kad je čekiran, a ništa kad nije.
+  hasOwnGear: z.boolean(),
 })
 
 export type BookingRequestField = keyof z.infer<typeof bookingRequestSchema>
@@ -40,6 +52,8 @@ export function bookingRequestFromFormData(form: FormData) {
     participants: form.get("participants") ?? "",
     youngestAge: form.get("youngestAge") ?? "",
     message: form.get("message") ?? "",
+    phone: form.get("phone") ?? "",
+    hasOwnGear: form.get("hasOwnGear") === "on",
   }
 }
 

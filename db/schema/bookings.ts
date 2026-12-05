@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { date, index, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core"
+import { boolean, date, index, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core"
 
 import { bookingStatusEnum, timeSlotEnum } from "./enums"
 import { guideProfiles } from "./guide-profiles"
@@ -23,6 +23,11 @@ export const bookings = pgTable(
     participants: smallint("participants").notNull(),
     youngestAge: smallint("youngest_age").notNull(),
     message: text("message").notNull(),
+    // Telefon turiste. Vodič ga vidi tek kad prihvati zahtev (lib/queries/bookings.ts).
+    // Obavezan je u formi; u bazi može biti NULL samo za zahteve nastale pre ovog polja.
+    phone: text("phone"),
+    // Da li turista ima svoju opremu (vozilo, kaciga, štitnici...).
+    hasOwnGear: boolean("has_own_gear").default(false).notNull(),
     status: bookingStatusEnum("status").default("requested").notNull(),
     // Opciona poruka vodiča uz prihvatanje ili odbijanje.
     guideResponse: text("guide_response"),
