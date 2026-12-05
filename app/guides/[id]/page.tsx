@@ -5,11 +5,16 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { z } from "zod"
 
+import { BookingRequestForm } from "@/components/bookings/booking-request-form"
 import { GuideAvatar, GuideFact, GuideFacts, GuideTags } from "@/components/guides/guide-details"
 import { SiteFooter } from "@/components/landing/site-footer"
 import { SiteHeader } from "@/components/landing/site-header"
 import { Button } from "@/components/ui/button"
-import { getPublicGuideProfile } from "@/lib/queries/guide-profiles"
+import { BOOKING_LIMITS } from "@/lib/bookings"
+import { addDays, todayInTimeZone } from "@/lib/dates"
+import { getPublicGuideProfile, isGuideProfileOwner } from "@/lib/queries/guide-profiles"
+import { authHref } from "@/lib/redirect"
+import { getSession } from "@/lib/session"
 
 type Props = PageProps<"/guides/[id]">
 
@@ -110,14 +115,21 @@ async function GuideProfile({ params }: Pick<Props, "params">) {
                 </GuideFact>
               )}
             </GuideFacts>
-            {/* Rezervacije još ne postoje; dugme je tu da se vidi gde ide sledeći korak. */}
-            <Button size="lg" disabled>
-              Booking opens soon
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              Riders under 18 ride with a parent or guardian present.
-            </p>
           </div>
+
+          <section className="grid gap-4 rounded-2xl border bg-card p-5" aria-labelledby="book-heading">
+            <h2 id="book-heading" className="font-semibold">
+              Ride with {guide.name.split(" ")[0]}
+            </h2>
+            <Suspense fallback={<div className="h-80 animate-pulse rounded-xl bg-muted" aria-hidden />}>
+              <BookingRequestSection
+                guideProfileId={guide.id}
+                guideFirstName={guide.name.split(" ")[0]}
+                minAge={guide.minAge}
+                timezone={guide.cityTimezone}
+              />
+            </Suspense>
+          </section>
 
           {guide.otherCities.length > 0 && (
             <div className="grid gap-2 rounded-2xl border bg-card p-5">
@@ -136,6 +148,54 @@ async function GuideProfile({ params }: Pick<Props, "params">) {
         </aside>
       </div>
     </div>
+  )
+}
+
+type BookingRequestSectionProps = {
+  guideProfileId: string
+  guideFirstName: string
+  minAge: number
+  timezone: string
+}
+
+// Sesija se čita ovde (unutar Suspense), da ostatak profila ostane keširan.
+async function BookingRequestSection({ guideProfileId, guideFirstName, minAge, timezone }: BookingRequestSectionProps) {
+  const session = await getSession()
+
+  if (!session) {
+    return (
+      <>
+        <p className="text-sm text-muted-foreground">
+          Log in to send {guideFirstName} a request with your date and group.
+        </p>
+        <Button size="lg" nativeButton={false} render={<Link href={authHref("/login", `/guides/${guideProfileId}`)} />}>
+          Log in to request
+        </Button>
+      </>
+    )
+  }
+
+  if (await isGuideProfileOwner(guideProfileId, session.user.id)) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        This is your guide profile. Requests from tourists show up in{" "}
+        <Link href="/guide-requests" className="text-foreground underline underline-offset-4">
+          Guide requests
+        </Link>
+        .
+      </p>
+    )
+  }
+
+  const today = todayInTimeZone(timezone)
+  return (
+    <BookingRequestForm
+      guideProfileId={guideProfileId}
+      guideFirstName={guideFirstName}
+      minAge={minAge}
+      minDate={today}
+      maxDate={addDays(today, BOOKING_LIMITS.maxDaysAhead)}
+    />
   )
 }
 

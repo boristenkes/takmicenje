@@ -26,3 +26,10 @@ export async function requireAdminAction() {
   const session = await getSession()
   return isAdmin(session) ? session : null
 }
+
+// Za stranice koje traže samo prijavljenog korisnika.
+export async function requireSessionPage(redirectTo: string) {
+  const session = await getSession()
+  if (!session) redirect(authHref("/login", redirectTo))
+  return session
+}

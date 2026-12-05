@@ -49,6 +49,7 @@ export async function getPublicGuideProfile(id: string) {
       image: users.image,
       cityName: cities.name,
       citySlug: cities.slug,
+      cityTimezone: cities.timezone,
       headline: guideProfiles.headline,
       bio: guideProfiles.bio,
       area: guideProfiles.area,
@@ -85,4 +86,13 @@ export async function getPublicGuideProfile(id: string) {
     .orderBy(asc(cities.name))
 
   return { ...publicProfile, otherCities }
+}
+
+export async function isGuideProfileOwner(profileId: string, userId: string) {
+  const [row] = await db
+    .select({ id: guideProfiles.id })
+    .from(guideProfiles)
+    .where(and(eq(guideProfiles.id, profileId), eq(guideProfiles.userId, userId)))
+    .limit(1)
+  return Boolean(row)
 }

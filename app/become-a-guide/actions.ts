@@ -6,6 +6,7 @@ import { z } from "zod"
 
 import { db } from "@/db"
 import { cities, guideProfiles } from "@/db/schema"
+import { isUniqueViolation } from "@/lib/db-errors"
 import { GUIDE_PROFILES_TAG, hasGuideProfileInCity } from "@/lib/queries/guide-profiles"
 import { getSession } from "@/lib/session"
 import {
@@ -66,9 +67,4 @@ export async function applyAsGuide(
 
   updateTag(GUIDE_PROFILES_TAG)
   return { status: "success", cityName: city.name }
-}
-
-function isUniqueViolation(error: unknown) {
-  const cause = error instanceof Error && "cause" in error ? error.cause : error
-  return typeof cause === "object" && cause !== null && "code" in cause && cause.code === "23505"
 }
