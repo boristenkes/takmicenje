@@ -39,6 +39,10 @@ export const guideProfiles = pgTable(
     instagram: text("instagram"), // korisničko ime, bez @
     videoUrl: text("video_url"),
     status: guideStatusEnum("status").default(DEFAULT_GUIDE_STATUS).notNull(),
+    // Odluka admina: ko je i kada pregledao prijavu i napomena koju vidi podnosilac.
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedById: uuid("reviewed_by_id").references(() => users.id, { onDelete: "set null" }),
+    reviewNote: text("review_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()

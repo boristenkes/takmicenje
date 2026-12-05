@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js"
 
 import { db } from "@/db"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth-config"
+import { DEFAULT_USER_ROLE, USER_ROLES } from "@/lib/roles"
 import * as schema from "@/db/schema"
 
 export const auth = betterAuth({
@@ -15,6 +16,18 @@ export const auth = betterAuth({
   }),
   advanced: {
     database: { generateId: "uuid" },
+  },
+  user: {
+    additionalFields: {
+      // Uloga je u sesiji (session.user.role). `input: false` znači da je korisnik ne može
+      // postaviti ni pri registraciji ni kroz update-user; menja se samo u bazi.
+      role: {
+        type: [...USER_ROLES],
+        input: false,
+        required: false,
+        defaultValue: DEFAULT_USER_ROLE,
+      },
+    },
   },
   emailAndPassword: {
     enabled: true,

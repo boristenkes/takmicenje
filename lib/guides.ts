@@ -28,8 +28,18 @@ export const LANGUAGES = [
 
 export const GUIDE_STATUSES = ["pending", "approved", "rejected"] as const
 
-// Nova prijava se za sada odmah odobrava; kad dođe admin panel, ovde ide "pending".
-export const DEFAULT_GUIDE_STATUS: (typeof GUIDE_STATUSES)[number] = "approved"
+export type GuideStatus = (typeof GUIDE_STATUSES)[number]
+
+// Nova prijava čeka da je admin odobri; tek tada je vodič vidljiv u pretrazi.
+export const DEFAULT_GUIDE_STATUS: GuideStatus = "pending"
+
+export const GUIDE_STATUS_LABELS: Record<GuideStatus, string> = {
+  pending: "In review",
+  approved: "Approved",
+  rejected: "Not approved",
+}
+
+export const REVIEW_NOTE_MAX = 500
 
 export type Discipline = (typeof DISCIPLINES)[number]["value"]
 export type SkillLevel = (typeof SKILL_LEVELS)[number]["value"]

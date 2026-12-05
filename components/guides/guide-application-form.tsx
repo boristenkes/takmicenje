@@ -40,9 +40,10 @@ export function GuideApplicationForm({ cities }: GuideApplicationFormProps) {
       <div role="status" className="grid justify-items-start gap-4 rounded-2xl border bg-card p-6 sm:p-8">
         <CircleCheckIcon className="size-8 text-primary" />
         <div className="grid gap-1">
-          <h2 className="text-xl font-semibold">You&apos;re now a guide in {state.cityName}!</h2>
+          <h2 className="text-xl font-semibold">Application for {state.cityName} sent!</h2>
           <p className="text-muted-foreground">
-            Travellers searching for guides in {state.cityName} can now find your profile.
+            Our team reviews every guide. Once approved, travellers searching in {state.cityName} will
+            find your profile — you can follow the status on this page.
           </p>
         </div>
         {cities.length > 0 && (

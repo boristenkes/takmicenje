@@ -10,7 +10,8 @@ import { users } from "./users"
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
-  guideProfiles: many(guideProfiles),
+  guideProfiles: many(guideProfiles, { relationName: "guide" }),
+  reviewedGuideProfiles: many(guideProfiles, { relationName: "reviewer" }),
 }))
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
@@ -26,6 +27,11 @@ export const citiesRelations = relations(cities, ({ many }) => ({
 }))
 
 export const guideProfilesRelations = relations(guideProfiles, ({ one }) => ({
-  user: one(users, { fields: [guideProfiles.userId], references: [users.id] }),
+  user: one(users, { fields: [guideProfiles.userId], references: [users.id], relationName: "guide" }),
+  reviewedBy: one(users, {
+    fields: [guideProfiles.reviewedById],
+    references: [users.id],
+    relationName: "reviewer",
+  }),
   city: one(cities, { fields: [guideProfiles.cityId], references: [cities.id] }),
 }))

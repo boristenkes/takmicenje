@@ -14,3 +14,10 @@ export function initials(name: string) {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("")
 }
+
+const dateFormatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" })
+
+// Datum za prikaz, npr. "5 Dec 2026".
+export function formatDate(date: Date) {
+  return dateFormatter.format(date)
+}

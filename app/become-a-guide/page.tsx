@@ -25,8 +25,8 @@ export default function BecomeAGuidePage() {
               Become a guide in your city
             </h1>
             <p className="text-muted-foreground sm:text-lg">
-              Tell travellers and parents why riding with you is worth it. Your profile shows up when
-              someone searches for guides in that city.
+              Tell travellers why riding with you is worth it. After our team approves your
+              application, your profile shows up when someone searches for guides in that city.
             </p>
           </header>
 

@@ -17,6 +17,7 @@ export async function getGuideProfilesForUser(userId: string) {
       cityName: cities.name,
       headline: guideProfiles.headline,
       status: guideProfiles.status,
+      reviewNote: guideProfiles.reviewNote,
       createdAt: guideProfiles.createdAt,
     })
     .from(guideProfiles)
