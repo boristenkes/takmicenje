@@ -1,6 +1,8 @@
 import { relations } from "drizzle-orm"
 
 import { accounts } from "./accounts"
+import { cities } from "./cities"
+import { guideProfiles } from "./guide-profiles"
 import { sessions } from "./sessions"
 import { users } from "./users"
 
@@ -8,6 +10,7 @@ import { users } from "./users"
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
+  guideProfiles: many(guideProfiles),
 }))
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
@@ -16,4 +19,13 @@ export const sessionsRelations = relations(sessions, ({ one }) => ({
 
 export const accountsRelations = relations(accounts, ({ one }) => ({
   user: one(users, { fields: [accounts.userId], references: [users.id] }),
+}))
+
+export const citiesRelations = relations(cities, ({ many }) => ({
+  guideProfiles: many(guideProfiles),
+}))
+
+export const guideProfilesRelations = relations(guideProfiles, ({ one }) => ({
+  user: one(users, { fields: [guideProfiles.userId], references: [users.id] }),
+  city: one(cities, { fields: [guideProfiles.cityId], references: [cities.id] }),
 }))

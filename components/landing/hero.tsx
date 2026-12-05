@@ -3,6 +3,7 @@ import { ShieldCheckIcon, StarIcon } from "lucide-react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { SearchForm } from "@/components/landing/search-form"
+import { getCities } from "@/lib/queries/cities"
 
 function GuidePreview() {
   return (
@@ -39,7 +40,9 @@ function GuidePreview() {
   )
 }
 
-export function Hero() {
+export async function Hero() {
+  const cities = await getCities()
+
   return (
     <section className="pt-16 pb-20 sm:pt-24 sm:pb-28">
       <div className="mx-auto grid w-full max-w-6xl gap-14 px-5 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
@@ -60,7 +63,7 @@ export function Hero() {
           <GuidePreview />
         </div>
         <div className="lg:col-span-2">
-          <SearchForm />
+          <SearchForm cities={cities} />
         </div>
       </div>
     </section>

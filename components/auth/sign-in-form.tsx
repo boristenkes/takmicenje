@@ -8,6 +8,7 @@ import { FormField } from "@/components/form-field"
 import { PasswordField } from "@/components/password-field"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
+import { safeRedirectPath } from "@/lib/redirect"
 
 export function SignInForm() {
   const router = useRouter()
@@ -32,7 +33,7 @@ export function SignInForm() {
       return
     }
 
-    router.replace("/")
+    router.replace(safeRedirectPath(new URLSearchParams(window.location.search).get("redirectTo")))
     router.refresh()
   }
 

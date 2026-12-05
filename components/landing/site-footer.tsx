@@ -2,9 +2,12 @@ import Link from "next/link"
 
 import { Logo } from "@/components/logo"
 import { Separator } from "@/components/ui/separator"
-import { CITIES, SITE } from "@/lib/site"
+import { getCities } from "@/lib/queries/cities"
+import { SITE } from "@/lib/site"
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const cities = await getCities()
+
   return (
     <footer className="border-t">
       <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
@@ -16,8 +19,12 @@ export function SiteFooter() {
           <div>
             <p className="mb-3 text-sm font-medium">Cities</p>
             <ul className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm text-muted-foreground">
-              {CITIES.map((c) => (
-                <li key={c}>{c}</li>
+              {cities.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/guides?city=${c.slug}`} className="hover:text-foreground">
+                    {c.name}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>

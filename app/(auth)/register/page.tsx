@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 
 import { AuthCard } from "@/components/auth/auth-card"
+import { AuthSwitchLink } from "@/components/auth/auth-switch-link"
 import { SignUpForm } from "@/components/auth/sign-up-form"
 
 export const metadata: Metadata = { title: "Sign up" }
@@ -14,9 +14,7 @@ export default function RegisterPage() {
       footer={
         <p>
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
-            Log in
-          </Link>
+          <AuthSwitchLink to="/login">Log in</AuthSwitchLink>
         </p>
       }
     >

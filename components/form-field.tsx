@@ -1,36 +1,37 @@
+import { Field, fieldDescribedBy } from "@/components/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
 type FormFieldProps = React.ComponentProps<typeof Input> & {
   label: string
   name: string
-  hint?: string
+  hint?: React.ReactNode
+  error?: string
   /** Element unutar inputa, uz desnu ivicu (npr. dugme za prikaz lozinke). */
   endAdornment?: React.ReactNode
 }
 
-// Labela + input (+ opcioni opis ispod). `id` se izvodi iz `name` ako nije zadat.
+// Labela + input (+ opis ili greška ispod). `id` se izvodi iz `name` ako nije zadat.
 export function FormField({
   label,
   name,
   id,
   hint,
+  error,
   endAdornment,
   className,
   ...props
 }: FormFieldProps) {
   const inputId = id ?? name
-  const hintId = hint ? `${inputId}-hint` : undefined
 
   return (
-    <div className={cn("grid gap-2", className)}>
-      <Label htmlFor={inputId}>{label}</Label>
+    <Field label={label} htmlFor={inputId} hint={hint} error={error} className={className}>
       <div className="relative">
         <Input
           id={inputId}
           name={name}
-          aria-describedby={hintId}
+          aria-describedby={fieldDescribedBy(inputId, { hint, error })}
+          aria-invalid={error ? true : undefined}
           className={cn("h-10", endAdornment && "pr-10")}
           {...props}
         />
@@ -38,11 +39,6 @@ export function FormField({
           <div className="absolute inset-y-0 right-1 flex items-center">{endAdornment}</div>
         )}
       </div>
-      {hint && (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-    </div>
+    </Field>
   )
 }

@@ -9,6 +9,7 @@ import { PasswordField } from "@/components/password-field"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth-config"
+import { safeRedirectPath } from "@/lib/redirect"
 
 export function SignUpForm() {
   const router = useRouter()
@@ -41,7 +42,7 @@ export function SignUpForm() {
       return
     }
 
-    router.replace("/")
+    router.replace(safeRedirectPath(new URLSearchParams(window.location.search).get("redirectTo")))
     router.refresh()
   }
 

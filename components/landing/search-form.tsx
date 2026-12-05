@@ -1,6 +1,7 @@
 "use client"
 
 import { CalendarIcon, MapPinIcon, SearchIcon, ZapIcon } from "lucide-react"
+import Form from "next/form"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { CITIES, DISCIPLINES } from "@/lib/site"
+import { DISCIPLINES } from "@/lib/guides"
 
 function Field({
   label,
@@ -33,22 +34,29 @@ function Field({
   )
 }
 
-export function SearchForm() {
+type SearchFormProps = { cities: { slug: string; name: string }[] }
+
+const DISCIPLINE_ITEMS = [{ value: null, label: "Any discipline" }, ...DISCIPLINES]
+
+// Pretraga sa početne strane; vodi na /guides sa parametrima iz forme.
+// Datum se za sada samo prosleđuje: dostupnost vodiča po terminima još ne postoji.
+export function SearchForm({ cities }: SearchFormProps) {
+  const cityItems = cities.map((c) => ({ value: c.slug, label: c.name }))
+
   return (
-    <form
-      action="/search"
-      method="get"
+    <Form
+      action="/guides"
       className="grid gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end"
     >
       <Field label="City" icon={MapPinIcon}>
-        <Select name="city" defaultValue={CITIES[0]}>
+        <Select name="city" defaultValue={cityItems[0]?.value ?? null} items={cityItems}>
           <SelectTrigger className="w-full" aria-label="City">
-            <SelectValue />
+            <SelectValue placeholder="Choose a city" />
           </SelectTrigger>
           <SelectContent>
-            {CITIES.map((c) => (
-              <SelectItem key={c} value={c}>
-                {c}
+            {cityItems.map((c) => (
+              <SelectItem key={c.value} value={c.value}>
+                {c.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -60,14 +68,14 @@ export function SearchForm() {
       </Field>
 
       <Field label="Discipline" icon={ZapIcon}>
-        <Select name="discipline" defaultValue={DISCIPLINES[0]}>
+        <Select name="discipline" defaultValue={null} items={DISCIPLINE_ITEMS}>
           <SelectTrigger className="w-full" aria-label="Discipline">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {DISCIPLINES.map((d) => (
-              <SelectItem key={d} value={d}>
-                {d}
+            {DISCIPLINE_ITEMS.map((d) => (
+              <SelectItem key={d.value ?? "any"} value={d.value}>
+                {d.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -78,6 +86,6 @@ export function SearchForm() {
         <SearchIcon />
         Find a guide
       </Button>
-    </form>
+    </Form>
   )
 }

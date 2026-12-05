@@ -198,7 +198,7 @@ export function BecomeGuide() {
             variant="secondary"
             className="mt-8"
             nativeButton={false}
-            render={<a href="/register?role=guide" />}
+            render={<a href="/become-a-guide" />}
           >
             Become a guide
           </Button>

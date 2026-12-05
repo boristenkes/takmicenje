@@ -23,19 +23,19 @@ export function SiteHeader() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main">
           {NAV_LINKS.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <Suspense fallback={<div className="h-8 w-40" />}>
             <HeaderAuth />
           </Suspense>
@@ -47,7 +47,7 @@ export function SiteHeader() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden"
+                className="lg:hidden"
                 aria-label="Open menu"
               />
             }
@@ -64,7 +64,7 @@ export function SiteHeader() {
                   nativeButton={false}
                   key={l.href}
                   render={
-                    <a
+                    <Link
                       href={l.href}
                       className="rounded-md px-3 py-2.5 text-base hover:bg-muted"
                     />
