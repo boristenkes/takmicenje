@@ -1,6 +1,8 @@
 import Link from "next/link"
+import { Suspense } from "react"
 import { MenuIcon } from "lucide-react"
 
+import { HeaderAuth } from "@/components/auth/header-auth"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -33,11 +35,10 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Button variant="ghost" nativeButton={false} render={<Link href="/login" />}>
-            Log in
-          </Button>
-          <Button nativeButton={false} render={<Link href="/register" />}>Sign up</Button>
+        <div className="hidden md:block">
+          <Suspense fallback={<div className="h-8 w-40" />}>
+            <HeaderAuth />
+          </Suspense>
         </div>
 
         <Sheet>
@@ -73,11 +74,10 @@ export function SiteHeader() {
                 </SheetClose>
               ))}
             </nav>
-            <div className="mt-auto flex flex-col gap-2 p-4">
-              <Button variant="outline" nativeButton={false} render={<Link href="/login" />}>
-                Log in
-              </Button>
-              <Button nativeButton={false} render={<Link href="/register" />}>Sign up</Button>
+            <div className="mt-auto p-4">
+              <Suspense fallback={<div className="h-18" />}>
+                <HeaderAuth layout="stack" />
+              </Suspense>
             </div>
           </SheetContent>
         </Sheet>
