@@ -1,9 +1,11 @@
-// Demo podaci. Pokretanje: `pnpm db:seed` (može više puta; postojeći redovi se ne dupliraju).
+// Osnovni podaci (gradovi): `pnpm db:seed`. Gradovi + demo podaci za prezentaciju: `pnpm db:seed:demo`.
+// Može više puta: gradovi se ne dupliraju, a demo podaci se brišu i ubacuju ponovo.
 import { config } from "dotenv"
 import { drizzle } from "drizzle-orm/postgres-js"
 import postgres from "postgres"
 
 import * as schema from "./schema"
+import { seedDemo } from "./seed/demo"
 
 config({ path: ".env.local", quiet: true })
 
@@ -28,6 +30,8 @@ async function main() {
     .returning({ name: schema.cities.name })
 
   console.log(`Cities: ${inserted.length} added, ${CITIES.length - inserted.length} already present.`)
+
+  if (process.argv.includes("--demo")) await seedDemo(db)
 }
 
 main()
